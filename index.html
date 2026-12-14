@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="icon" href="data:," />
+    <title>Astra — Universe Explorer</title>
+    <meta name="theme-color" content="#040811" />
+  </head>
+  <body>
+    <main id="space" aria-label="Universe flight viewport"></main>
+    <div id="hud">
+      <header>
+        <div class="logo">
+          <svg
+            width="48"
+            height="44"
+            viewBox="0 0 48 44"
+            fill="none"
+            stroke="currentColor"
+          >
+            <circle cx="24" cy="22" r="14.8" stroke-width="2.3" />
+            <ellipse
+              cx="24"
+              cy="22"
+              rx="25"
+              ry="6.2"
+              transform="rotate(-33 24 22)"
+              stroke-width="2"
+            />
+            <path
+              d="M11 29Q16 14 34 10A15 15 0 0 0 11 29"
+              fill="currentColor"
+            /></svg
+          >ASTRA
+        </div>
+        <nav>
+          <button id="dive" title="Dive or surface (B)">Dive</button
+          ><button id="phase" title="Change time of day (T)"></button
+          ><button id="field" title="Field guide (I)" aria-label="Field guide">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.65"
+              stroke-linejoin="round"
+            >
+              <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+            </svg></button
+          ><button id="sound" aria-label="Enable audio"></button
+          ><button id="full" aria-label="Full screen"></button
+          ><button id="keys">
+            <i data-icon="keys"></i><span>Controls</span>
+          </button>
+        </nav>
+      </header>
+      <button id="watching" hidden title="Return to flight (Esc)"></button
+      ><button hidden id="bearing" title="Hide discovery guide (G)"></button>
+      <button id="thrust" aria-label="Hold to fly">↑</button>
+      <section id="info">
+        <div class="label" id="label"></div>
+        <h1 id="name"></h1>
+        <div id="stats"></div>
+        <div class="actions">
+          <button id="cave" title="Cavern shortcut (C)">Cavern</button
+          ><button id="region" title="Explore another region (R)"></button
+          ><button id="land"></button
+          ><button id="map"><i data-icon="orbit"></i>Star map</button>
+        </div>
+      </section>
+      <footer>
+        <button id="prev" aria-label="Previous planet">
+          <i data-icon="left"></i>
+        </button>
+        <div id="worlds"></div>
+        <button id="next" aria-label="Next planet">
+          <i data-icon="right"></i>
+        </button>
+      </footer>
+    </div>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast"></div>
+    <div id="fade" class="initial"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
