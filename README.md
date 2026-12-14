@@ -4,6 +4,13 @@ Run `npm ci` and `npm run dev`, then open the local URL printed by Vite. Use `np
 
 Use a current browser with hardware acceleration and WebGL 2. Without WebGL the application provides a labeled pan-and-zoom preview of the nine initial worlds, not a live simulation. Additional systems in preview mode reuse the same imagery with color shifts.
 
+## GitHub Pages
+
+- `npm ci` installs the locked dependencies. `npm run build` produces `dist/` locally.
+- `npm run deploy` builds and publishes only `dist/` to the `gh-pages` branch of `origin` using your Git credentials. `npm run release` runs the tests first, then deploys. Neither command pushes your source branch.
+- After the first publish, open [Settings → Pages](https://github.com/aaronik/procedural/settings/pages), choose **Deploy from a branch**, select **gh-pages** and **/ (root)**, and save.
+- Confirm the custom domain is `procedural.aaronik.com` (`public/CNAME` is copied into every build). Point the DNS CNAME for `procedural` at `aaronik.github.io`. Enable **Enforce HTTPS** when GitHub finishes issuing the certificate.
+
 ## Navigation
 
 - Drag to rotate the planet or steer the camera. Scroll or use W/S to approach or retreat. Zooming out of orbit enters interplanetary flight, and zooming in enters terrain flight.
