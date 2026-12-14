@@ -12,7 +12,8 @@ export function weather(scene, uniforms, kind, rand) {
     uniforms,
     transparent: true,
     depthWrite: false,
-    vertexShader: `uniform float clock,gravity,kind,wind,storm; varying float opacity;
+    vertexShader: `uniform float clock,gravity,kind,wind,storm; ${pulseShader}
+ varying float opacity,glint;
  void main(){
  float drift=sin(position.z*5.+clock*.91);float speed=((kind==4.||kind==6.)?24.:kind==2.?3.:kind==3.?-2.:.65)*sqrt(gravity);
  vec3 p=position+vec3(clock*wind*9.+drift,-clock*speed,drift*2.+clock*1.7);
@@ -20,12 +21,18 @@ export function weather(scene, uniforms, kind, rand) {
  if(kind==0.||kind==7.)p.y=mod(p.y+clock*4.,4.)-cameraPosition.y;
  vec4 eye=viewMatrix*vec4(cameraPosition+p,1.);
  opacity=(1.-smoothstep(23.,47.,length(p)))*smoothstep(.8,6.,-eye.z)*smoothstep(0.,5.,p.y+cameraPosition.y)*(kind==0.?.42:storm);
+ glint=0.;
+ if(kind==2.&&pulseCount>0){
+  glint=reaction(cameraPosition+p,vec4(-.04,.045,.11,.36));
+  opacity*=1.+1.6*glint;
+ }
  gl_Position=projectionMatrix*eye;
- gl_PointSize=clamp(((kind==4.||kind==6.)?211.:kind==2.?62.:32.)/max(.5,-eye.z),1.,(kind==4.||kind==6.)?23.:6.);
+ gl_PointSize=clamp(((kind==4.||kind==6.)?211.:kind==2.?62.+96.*glint:32.)/max(.5,-eye.z),1.,(kind==4.||kind==6.)?23.:6.);
  }`,
-    fragmentShader: `uniform float kind;varying float opacity;
+    fragmentShader: `uniform float kind;varying float opacity,glint;
  void main(){vec2 q=gl_PointCoord-.5;vec3 tint=vec3(.86,.94,1.);
  if(kind==4.||kind==6.)q.x=(q.x-.3*q.y)*6.;
+ if(kind==2.)tint=mix(tint,vec3(.16,1.,.96),glint);
  if(kind==1.)tint=vec3(1.,.64,.32);
  if(kind==3.)tint=vec3(1.,.39,.06);
  float a=(1.-smoothstep(.02,.5,length(q)))*opacity;

@@ -552,6 +552,7 @@ void main(){
   Outcrop ore=outcrop(wp,n,dist);
   color=lithology(vec3(.39,.34,.27),ore,.81,dir,wp)*light;
   radiance=bioColor(.58)*ore.mineral*(.25+nocturne*.79+echo);
+  if(kind==6.)radiance+=vec3(.19,1.,.77)*echo*.48;
  }else if(part==1.)color=leaves*light*(.44+texture2D(grass,wp.xz*.043).r);
  else if(part==2.)color=vec3(.19,.11,.088)*light;
  else if(part==3.){
@@ -853,6 +854,7 @@ void main(){
   vec3 salt=mix(vec3(.74,.361,.34),vec3(1.,.88,.71),crust);
   vec3 still=texture2D(reflection,vec2(proj.x,1.-proj.y)+ripples*.007).rgb;
   color=mix(still,salt,.15+.68*dry)+vec3(.16,.29,.36)*seam;
+  if(pulseCount>0)radiance+=vec3(.35,.83,1.)*callResponse(wp)*(.58+.23*dry+1.4*seam);
  }
  if(kind==1.){
   // The basin floor is dry. Two scales of wind ripples converge toward
@@ -861,6 +863,7 @@ void main(){
   float phase=dot(p,vec2(.31,.89))+sand.r*11.;
   float dune=.5+.5*sin(.42*phase+sand.g*2.);
   float rill=sin(phase*9.+texture2D(field,p*.016).b*4.);
+  if(pulseCount>0)radiance+=vec3(1.,.68,.21)*callResponse(wp)*(.69+.26*dune+.13*rill);
   color=mix(vec3(.62,.285,.136),vec3(.93,.61,.31),sand.b)*(.77+.24*dune+.085*rill*(1.-smoothstep(7.,86.,dist)));
  }
  if(kind==2.){
@@ -870,6 +873,11 @@ void main(){
   float vein=exp(-crack*128.);
   color=mix(color,vec3(.45,.74,.9)*(.7+.48*ice.g),plate*.87);
   radiance=vec3(.07,.42,.61)*vein*(.23+.59*nocturne);
+  if(pulseCount>0){
+   float wave=callResponse(wp);
+   vec3 glint=mix(vec3(.05,.68,1.),vec3(.26,1.,.81),plate);
+   radiance+=wave*glint*(.71+.29*ice.g+1.48*vein);
+  }
  }
  if(kind==3.){
    // A drifting raft of cooled lava plates. The distance between the
@@ -896,6 +904,7 @@ void main(){
    heat=max(heat,max(channels*.87,crack));
    color=vec3(.092,.049,.043)*(.38+rock*1.25+flow.g);
    radiance=vec3(1.11,.115,.005)*heat+vec3(.85,.71,.097)*pow(heat,4.)+foam*vec3(.99,.53,.09);
+   if(pulseCount>0)radiance+=vec3(1.,.79,.43)*callResponse(wp)*(.71+.39*heat+crack);
  }
  #endif
  vec3 lightUV=(lightSpace*vec4(wp,1.)).xyz*.5+.5;
@@ -959,6 +968,20 @@ void main(){
    #else
     radiance+=hue*surge*(.31+.62*regionNoise.g);
    #endif
+ }
+ #endif
+ #if defined(GROUND) || defined(BRIDGE) || defined(DRIP) || defined(SPIRE) || defined(BOULDER) || defined(BENCH) || defined(SCREE)
+ // Mineral worlds carry the same wave across exposed rock and basin floors.
+ if(pulseCount>0&&(kind==1.||kind==2.||kind==3.||kind==8.)){
+   float wave=callResponse(wp);
+   vec2 mineralUV=(wp.xz+vec2(.61,-.43)*wp.y)*.006;
+   vec3 grain=texture2D(field,mineralUV).rgb;
+   float seam=exp(-abs(grain.g-.49)*62.);
+   vec3 glint=mix(vec3(.12,.48,1.),vec3(.18,1.,.86),grain.r);
+   if(kind==1.)glint=vec3(1.,.68,.21);
+   if(kind==3.)glint=vec3(1.,.79,.43);
+   if(kind==8.)glint=vec3(.35,.83,1.);
+   radiance+=wave*glint*(.65+.36*grain.b+1.16*seam);
  }
  #endif
  if(zone==3.){
