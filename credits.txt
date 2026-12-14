@@ -45,7 +45,7 @@ The `life/` modules generate the models from articulated surface primitives, bon
 
 Press **T** or use the sky button in the top bar to switch between daylight, sunset and night without moving the camera. Each planet remembers its lighting while you explore the system. Use **H** to hide the controls. These are selectable lighting presets, not a real-time simulation of orbital mechanics.
 
-On every surface, press **Space** or double-tap the landscape to send a light pulse. On **Ilyra, Aurelia, Sylva, Nerith and Zephora** the surrounding ecosystem also responds. Watch the wave and its echo travel through the environment. Skim the water or brush past foliage to leave a luminous wake for a few seconds. The effect is strongest at night. The pulse is visual only and does not require audio.
+On every surface, press **Space** or double-tap the landscape to send a light pulse. Look down from high altitudes to see the wave reach the ground. Sand, ice, lava and salt each have their own glow. On **Ilyra, Aurelia, Sylva, Nerith and Zephora** the surrounding ecosystem also responds. Watch the wave and its echo travel through the environment. Skim the water or brush past foliage to leave a luminous wake for a few seconds. The effect is strongest at night. The pulse is visual only and does not require audio.
 
 Press **R** or choose **Next region** while flying over terrain. Each planet has four landscape families; subsequent visits generate new sites within those families. The last visited site is remembered for each world until you reload or leave that system. The surface HUD identifies the locale, gravity, temperature and weather type.
 
@@ -70,6 +70,10 @@ Surface gravity influences relief, maximum vegetation size, wave speed, precipit
 `erosion.js` splits each arch and pillar triangle into nine and displaces the resulting surfaces. The finest terrain grid has one-metre spacing (previously three); coarser rings still handle the horizon. `minerals.glsl` blends scanned relief, albedo and occlusion in three projections. `outcrops.js`, `crystals.js` and `caverns.js` generate ledges, debris, quartz fans and the cave shells. Use `node --test tests/terrain.test.js` for density, subdivision and clearance checks.
 
 The expansion lives in `leviathan.js` (pod anatomy and flight path), `archipelago.js` (floating habitats), `mycelium.js` (root graph), `pelagic.js` and `ocean.glsl` (reefs and submersion), `weatherFront.glsl` (cloud volume and sky effects), and `wonders.js` and `journal.js` (rare formations and discoveries). Run `node --test tests/*.test.js` for all project tests.
+
+## Light pulse regression test
+
+Run `npm run test:pulse` for all nine landing sites or `npm run test:pulse -- --all-regions` for all 36 regions. This optional test requires Chrome with WebGL 2 (or set `CHROME_PATH` to a Chromium executable). It starts its own local Vite server, replays identical views with and without Space and compares framebuffer pixels. Wildlife, particles and props are excluded so their glow cannot mask an unresponsive landscape. The test checks for visible brightening at multiple times and a return to baseline after expiry. `npm test` remains browser-independent.
 
 ## Assets and credits
 
