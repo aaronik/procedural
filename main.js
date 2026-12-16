@@ -680,7 +680,7 @@ $("#keys").onclick = () => {
       ["Cavern / previous region", "C"],
       ["Dive / surface · ocean worlds", "B"],
       ["Day / sunset / night", "T"],
-      ["Light pulse · living worlds", "Space / double-tap"],
+      ["Light pulse · all surfaces", "Space / double-tap"],
       ["Discovery guide", "G"],
       ["Follow sky whales", "L"],
       ["Field guide", "I"],
