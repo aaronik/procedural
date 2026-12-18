@@ -456,6 +456,9 @@ body.flying #hud {
 }
 #thrust {
   display: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 @media (pointer: coarse) {
   body.flying #thrust {

@@ -943,6 +943,7 @@ if (preview) {
 }
 $("#watching").onclick = endWatch;
 const thrust = $("#thrust");
+thrust.oncontextmenu = (e) => e.preventDefault();
 thrust.onpointerdown = (e) => {
   thrust.setPointerCapture(e.pointerId);
   keys.add("w");
