@@ -1,22 +1,55 @@
 # Astra
 
-Run `npm ci` and `npm run dev`, then open the local URL printed by Vite. Use `npm run build` to produce `dist/` for a static web server at the site root. Dependencies and textures run locally. Opening the HTML directly as a file won't load the modules.
+[Explore Astra in your browser](https://procedural.aaronik.com/)
+
+Fly between nine planets, descend into 36 habitats and observe 180 native species. Each new star system gives the same nine biome families a different seed, climate and palette. The landscapes, creatures and ambient sound are generated locally in your browser.
+
+## First flight
+
+1. Start in free flight. Press **M** and choose **Sylva** to enter orbit, then **Enter** to descend into Cloud Forest.
+2. Press **T** until night falls. Fly low with **W** and **Q**, then tap **Space** several times while moving. Watch the waves spread from different points through the trees.
+3. Press **L** to follow a sky whale. Press **L** again to return, or **P** to save the view without the interface.
+4. Try **M → Nerith → Enter**, then **B** to dive. Press **V** to watch a local species and **Esc** to release the camera.
 
 Use a current browser with hardware acceleration and WebGL 2. Without WebGL the application provides a labeled pan-and-zoom preview of the nine initial worlds, not a live simulation. Additional systems in preview mode reuse the same imagery with color shifts.
 
-## Navigation
+## Controls
 
-- Drag to rotate the planet or steer the camera. Scroll or use W/S to approach or retreat. Zooming out of orbit enters interplanetary flight, and zooming in enters terrain flight.
-- You start in free flight. Fly past any planet without automatically entering orbit. Press Enter to orbit the nearest planet, and F to resume flying from where you left off. In orbit, Enter opens the surface. Press Enter again to return.
-- A/D strafe, Q/E descend and climb, Shift boosts speed. On touch devices, drag and hold the arrow for thrust.
-- Left/right select adjacent planets. M opens the star map, where you can generate the next deterministic system. H toggles the interface. Audio is opt-in.
+| Action | Keyboard and mouse |
+| --- | --- |
+| Steer, rotate a planet or orbit a subject | Drag |
+| Move forward / back or adjust viewing distance | W / S or scroll |
+| Strafe, descend / climb, boost | A / D, Q / E, Shift |
+| Orbit nearest planet → land → return to orbit | Enter, once per transition |
+| Toggle free flight / orbit | F |
+| Previous / next planet in orbit | ← / → |
+| Star map, journal and next system | M |
+| Next region / cavern shortcut and back | R / C |
+| Daylight → sunset → night | T |
+| Send a light pulse | Space or double-tap the landscape |
+| Dive / resurface on ocean worlds | B |
+| Show / hide the bearing to a rare formation | G |
+| Follow / release the lead sky whale | L |
+| Open field guide / observe or cycle local species | I / V |
+| Save a clean PNG / toggle the interface | P / H |
+| Close a dialog, leave wildlife view or restore the interface | Esc |
+
+You can fly past a planet without entering orbit. **F** resumes your previous free-flight viewpoint within the same system. In orbit, zoom all the way out for free flight or all the way in to land.
+
+In **Controls**, **Invert controls** reverses both steering axes for mouse and touch together. It is on by default. On touchscreens, drag to steer and hold the arrow for thrust. Use the top bar for optional audio and full screen.
+
+## What gets saved
+
+The inversion setting, field guide sightings and formation discoveries are saved in this browser for this site. Clearing site data removes them. Local development and the public site have separate records. Photos are downloaded as files.
+
+The current flight, region and lighting are not saved across reloads. **Generate next system** leaves the current system; reload to start at System 001 again. Systems follow a deterministic sequence, so you can revisit one by advancing the same number of times.
 
 ## Native field guide
 
 Press **I** or choose the book icon from any view. Select a planet, habitat and species. Drag its animated model to rotate it. Choose **Visit habitat and observe** to travel directly to the subject, including a dive for submerged forms. Previewing a model does not mark it as sighted.
 
 - **V** follows a nearby native species, cycling through the local population. Drag to orbit, scroll or use W/S to change distance. **Esc** or tapping the nameplate restores the previous camera. **P** saves a clean portrait. The wildlife camera is separate from the L sky-whale camera.
-- **Space** / double-tap: native species now answer light pulses in all nine biomes. Look for the staggered responses of group members, wing beats and opening petals.
+- **Space** / double-tap: native species answer light pulses in all nine biomes. Look for the staggered responses of group members, wing beats and opening petals.
 - Sightings are recorded on entering wildlife view. They persist in the current browser's local storage, independently from the formation journal. Each generated system inherits the 180-species collection; the new populations and sizes vary with the seed, region and gravity. These species supplement the earlier shared wildlife. Each habitat contains five regional forms, sometimes split between air and water. WebGL 2 is required.
 
 | Planet | Endemic lineage | Try finding |
@@ -31,9 +64,9 @@ Press **I** or choose the book icon from any view. Select a planet, habitat and 
 | Nerith | Abyssal chorus | Midnight lure in Whalefall Trench |
 | Solenne | Salt mirages | Cloister crane inside Halite Cloister |
 
-The `life/` modules generate the models from articulated surface primitives, bones and skin patterns. They share six construction methods across 45 families. Each family has four regional forms. Animated movement follows procedural paths and samples terrain; individual objects and wildlife are not solid collision obstacles. Run `node --test tests/*.test.js` to check the catalogue, normalized mesh fingerprints, pulse response, marine placement, and existing world systems.
+The `life/` modules generate the models from articulated surface primitives, bones and skin patterns. They share six construction methods across 45 families. Each family has four regional forms. Animated movement follows procedural paths and samples terrain; individual objects and wildlife are not solid collision obstacles.
 
-## New flight routes
+## Flight routes and photography
 
 - **L** follows the lead sky whale on Aurelia, Sylva, Ilyra, Zephora and Nerith, outside caves. Drag to orbit and scroll or use W/S to change distance. Press L again to restore your viewpoint. Try this at night over Sylva and press Space. The star map also has a follow button on eligible surfaces.
 - **B** or the Dive button moves between the surface and reef on Aurelia and Nerith, outside caves. Q and E also cross the waterline. The trench is roughly 200–300 metres forward from the landing area. Swim forward after diving and descend with Q. The displayed depth is relative to mean sea level. The fish school, kelp and coral are procedural, not a fluid simulation.
@@ -45,7 +78,7 @@ The `life/` modules generate the models from articulated surface primitives, bon
 
 Press **T** or use the sky button in the top bar to switch between daylight, sunset and night without moving the camera. Each planet remembers its lighting while you explore the system. Use **H** to hide the controls. These are selectable lighting presets, not a real-time simulation of orbital mechanics.
 
-On every surface, press **Space** or double-tap the landscape to send a light pulse. Look down from high altitudes to see the wave reach the ground. Sand, ice, lava and salt each have their own glow. On **Ilyra, Aurelia, Sylva, Nerith and Zephora** the surrounding ecosystem also responds. Watch the wave and its echo travel through the environment. Skim the water or brush past foliage to leave a luminous wake for a few seconds. The effect is strongest at night. The pulse is visual only and does not require audio.
+On every surface, press **Space** or double-tap the landscape to send a light pulse. Each tap launches an independent wave, up to 32 at once. Holding Space does not repeat. Look down from high altitudes to see the wave reach the ground. Sand, ice, lava and salt each have their own glow. On **Ilyra, Aurelia, Sylva, Nerith and Zephora** the surrounding ecosystem also responds. Watch the wave and its echo travel through the environment. Skim the water or brush past foliage to leave a luminous wake for a few seconds. The effect is strongest at night. The pulse is visual only and does not require audio.
 
 Press **R** or choose **Next region** while flying over terrain. Each planet has four landscape families; subsequent visits generate new sites within those families. The last visited site is remembered for each world until you reload or leave that system. The surface HUD identifies the locale, gravity, temperature and weather type.
 
@@ -62,18 +95,6 @@ Press **R** or choose **Next region** while flying over terrain. Each planet has
 - Solenne: mirror basin, ochre badlands and gypsum dunes. Fly low over the ridges between the reflective salt pans at sunset.
 
 Surface gravity influences relief, maximum vegetation size, wave speed, precipitation and climb rate. These are artistic approximations, not a physics simulation. Terrain clearance is automatic; individual rocks, arches and plants do not have collision meshes. Regional exploration requires WebGL 2.
-
-## Rendering
-
-`orbit.glsl` composites terrain, shelf waters, ice, cloud shadows and atmospheric light. `cruise.js` positions ray-intersected planets in navigable space. `surface.js` and `landscape.glsl` build nested world-aligned terrain grids, instanced foliage with fixed crossed crowns, displaced waves, reflected scenery and a local sunlight shadow map. `firmament.glsl` shades the sky and its reflection. `wildlife.js`, `lanterns.js`, `geodes.js` and `vents.js` generate animated local features; wildlife follows procedural paths, not collision-aware navigation. Small satellites in free flight are flyby scenery, not selectable worlds. `geology.js`, `ecology.js` and `weather.js` generate landmarks, vegetation and precipitation. `canopy.js`, `pollinators.js`, `drifters.js` and `tidegarden.js` supply the living habitats. `resonance.js` tracks recent positions, `resonance.glsl` computes the response, and `glow.js` composites multi-scale halos over the scenery. The transitions are separate scenes, not seamless globe-scale descent; the landing site is generated per world, not matched to the exact visible coastline. The nine biome families recur with procedural variations. The height fields use a repeating noise atlas; regeneration instructions are in `tools/noise.cpp`.
-
-`erosion.js` splits each arch and pillar triangle into nine and displaces the resulting surfaces. The finest terrain grid has one-metre spacing (previously three); coarser rings still handle the horizon. `minerals.glsl` blends scanned relief, albedo and occlusion in three projections. `outcrops.js`, `crystals.js` and `caverns.js` generate ledges, debris, quartz fans and the cave shells. Use `node --test tests/terrain.test.js` for density, subdivision and clearance checks.
-
-The expansion lives in `leviathan.js` (pod anatomy and flight path), `archipelago.js` (floating habitats), `mycelium.js` (root graph), `pelagic.js` and `ocean.glsl` (reefs and submersion), `weatherFront.glsl` (cloud volume and sky effects), and `wonders.js` and `journal.js` (rare formations and discoveries). Run `node --test tests/*.test.js` for all project tests.
-
-## Light pulse regression test
-
-Run `npm run test:pulse` for all nine landing sites or `npm run test:pulse -- --all-regions` for all 36 regions. This optional test requires Chrome with WebGL 2 (or set `CHROME_PATH` to a Chromium executable). It starts its own local Vite server, replays identical views with and without Space and compares framebuffer pixels. Wildlife, particles and props are excluded so their glow cannot mask an unresponsive landscape. The test checks for visible brightening at multiple times and a return to baseline after expiry. `npm test` remains browser-independent.
 
 ## Assets and credits
 
