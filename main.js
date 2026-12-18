@@ -654,19 +654,21 @@ $("#map").onclick = () => {
     }
   }
 };
-const inverted = { x: true, y: true };
+let inverted = true;
 try {
-  for (const axis of Object.keys(inverted)) {
-    inverted[axis] = localStorage.getItem(`astra.invert.${axis}`) !== "false";
-  }
+  const saved = localStorage.getItem("astra.invert");
+  // With split legacy settings, prefer an explicit opt-out on either axis.
+  inverted = saved === null
+    ? localStorage.getItem("astra.invert.x") !== "false" &&
+      localStorage.getItem("astra.invert.y") !== "false"
+    : saved === "true";
 } catch {
   /* Storage may be blocked; keep session defaults. */
 }
 $("#keys").onclick = () => {
   $("#content").innerHTML =
     '<div class="label">Flight guide</div><h2>Controls</h2>' +
-    '<label class="row">Invert horizontal mouse<input type="checkbox" data-axis="x"></label>' +
-    '<label class="row">Invert vertical mouse<input type="checkbox" data-axis="y"></label>' +
+    '<label class="row">Invert controls (mouse and touch)<input type="checkbox" id="invert"></label>' +
     [
       ["Look around / rotate", "Drag"],
       ["Fly forward / back", "W / S · Scroll"],
@@ -692,18 +694,16 @@ $("#keys").onclick = () => {
     ]
       .map(([a, b]) => `<div class="row">${a}<kbd>${b}</kbd></div>`)
       .join("");
-  for (const input of modal.querySelectorAll("[data-axis]")) {
-    const axis = input.dataset.axis;
-    input.checked = inverted[axis];
-    input.onchange = () => {
-      inverted[axis] = input.checked;
-      try {
-        localStorage.setItem(`astra.invert.${axis}`, String(input.checked));
-      } catch {
-        /* The setting still applies until reload. */
-      }
-    };
-  }
+  const input = $("#invert");
+  input.checked = inverted;
+  input.onchange = () => {
+    inverted = input.checked;
+    try {
+      localStorage.setItem("astra.invert", String(inverted));
+    } catch {
+      /* The setting still applies until reload. */
+    }
+  };
   modal.showModal();
 };
 $("#close").onclick = () => modal.close();
@@ -804,13 +804,10 @@ canvas.onpointerdown = (e) => {
 canvas.onlostpointercapture = () => (drag = null);
 canvas.onpointermove = (e) => {
   if (!drag) return;
-  let x = e.clientX - drag.clientX,
-    y = e.clientY - drag.clientY;
+  const direction = inverted ? -1 : 1;
+  const x = (e.clientX - drag.clientX) * direction;
+  const y = (e.clientY - drag.clientY) * direction;
   drag = e;
-  if (e.pointerType === "mouse") {
-    if (inverted.x) x = -x;
-    if (inverted.y) y = -y;
-  }
   if (flight) flight.look(x, y);
   else {
     if (preview) renderer.orbit(zoom, x, y);

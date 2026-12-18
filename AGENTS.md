@@ -34,8 +34,8 @@ These instructions apply throughout this repository. Astra is a client-side Thre
 - Generate repeatable scenery from system, world and site seeds. Avoid unseeded randomness in placement. Changing the order of seeded draws can move everything downstream. Compare identical seeds, viewpoints, times and light presets when reviewing visual changes.
 - World `kind` is a cross-module index: 0 Aurelia, 1 Vesper, 2 Nivara, 3 Thyra, 4 Sylva, 5 Ilyra, 6 Zephora, 7 Nerith, 8 Solenne. Generated names vary. Check JS, GLSL, tests and numbered preview assets before changing the order.
 - `site` advances beyond 3. `site % 4` selects the habitat; zone 3 is a separate cavern. Preserve the full site for generation and discoveries. Native species IDs use `kind * 20 + zone * 5 + guild`; reordering can silently reassign sightings.
-- Keep `astra.sightings.v1` (shared across systems), `astra.discoveries.1` (system/world/site) and `astra.invert.x` / `astra.invert.y` compatible. Handle unavailable storage. Do not reset user records to fix a schema change.
-- Free flight is uninterrupted by close approaches. Preserve the cruise camera across orbit/surface visits. Wildlife and whale cameras must restore the prior viewpoint. Keep mouse inversion independent per axis, default on, and separate from touch. Respect modal focus and keyboard button activation.
+- Keep `astra.sightings.v1` (shared across systems), `astra.discoveries.1` (system/world/site) and `astra.invert` (legacy fallback: `astra.invert.x` / `astra.invert.y`) compatible. Handle unavailable storage. Do not reset user records to fix a schema change.
+- Free flight is uninterrupted by close approaches. Preserve the cruise camera across orbit/surface visits. Wildlife and whale cameras must restore the prior viewpoint. One inversion checkbox reverses both steering axes for mouse and touch together, default on. Respect modal focus and keyboard button activation.
 
 ### Rendering and performance
 
@@ -55,7 +55,7 @@ For code changes run `npm test`, `npm run build` and `git diff --check`. Add foc
 | Ecosystems, water or weather | `node --test tests/ecosystem.test.js`; dive and resurface on Nerith, follow and release a whale on Sylva, inspect day/night and reduced motion. |
 | Species or guide | `node --test tests/biodiversity.test.js`; preview without recording, visit a marine and a land species, cycle with V, exit with Esc and reload to check sightings. |
 | Pulses or shared shaders | `node --test tests/resonance.test.js`; run `npm run test:pulse` for nine landings or `npm run test:pulse -- --all-regions` for all 36. Also tap repeatedly while moving and inspect plants, roots, wildlife and particles separately. |
-| UI, travel or input | Try free flight → orbit → surface → F, map travel, dialogs, hidden HUD, mouse axes, narrow touch layout and preview without WebGL 2. Check the console after repeated travel. |
+| UI, travel or input | Try free flight → orbit → surface → F, map travel, dialogs, hidden HUD, mouse and touch inversion, narrow touch layout and preview without WebGL 2. Check the console after repeated travel. |
 
 `tests/pulse.browser.js` starts its own Vite server and uses `playwright-core` with installed Chrome or `CHROME_PATH`. The test-only plugin appends a probe to `main.js`; update it if referenced bindings change. It isolates ground, sea and sky to compare seeded framebuffer samples before expiry and after fading. Keep inspection hooks out of production.
 

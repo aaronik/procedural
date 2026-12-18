@@ -228,10 +228,10 @@ h2 {
   border-top: 1px solid #ffffff22;
 }
 dialog label.row,
-dialog input[data-axis] {
+dialog #invert {
   cursor: pointer;
 }
-dialog input[data-axis] {
+dialog #invert {
   accent-color: var(--accent);
   width: 17px;
   height: 17px;
