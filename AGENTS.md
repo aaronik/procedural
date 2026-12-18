@@ -14,7 +14,7 @@ These instructions apply throughout this repository. Astra is a client-side Thre
 
 | Area | Start here |
 | --- | --- |
-| HUD, settings, controls, world catalogue, transitions, photos | `index.html`, `style.css`, `main.js` |
+| HUD, settings, controls, world catalogue, transitions, photos | `index.html`, `style.css`, `main.js`, `graphics.js` |
 | Free flight, orbital rendering, non-WebGL fallback | `cruise.js`, `orbit.glsl`, `preview.js` |
 | Surface camera, clearance, scene lifetime, render passes | `surface.js`, `glow.js` |
 | Grids, rocks, caves, materials | `terrain.js`, `landscape.glsl`, `geology.js`, `erosion.js`, `outcrops.js`, `crystals.js`, `caverns.js`, `minerals.glsl` |
@@ -41,6 +41,7 @@ These instructions apply throughout this repository. Astra is a client-side Thre
 
 - Keep CPU `height()` in `surface.js` and GPU `heightAt()` in `landscape.glsl` in sync, including atlas coordinates, trenches and cave floors. Clearance and placement depend on them. World-aligned nested grids morph **height**, not horizontal positions. Keep plants, rocks and animals at fixed physical scale across distances.
 - `surface.js` assembles raw GLSL using `// SKY_MODULE`, `// OCEAN_MODULE`, `// BIO_MODULE` and `// MINERALS_MODULE`. Preserve insertion points and check affected shader variants in a real browser. A successful Vite build does not compile GLSL on the GPU.
+- Graphics quality (`astra.graphics`) is manual only. Preserve Ultra as the full-detail default. Test changes on Low and Ultra and switch in flight. Adjust decorative counts after generation, not seeded placement.
 - Account for the sunlight depth pass, mirrored reflection (skipped underwater) and main scene with bloom. Restore visibility and render targets between passes. Check cutouts, reflection artifacts and underwater visibility. On travel, dispose owned geometry, materials, instance buffers and render targets, not shared texture maps. The guide has its own renderer.
 - Prefer instancing and reusable buffers to per-frame allocations. Some instance matrix fields contain shader metadata. Check vertex attribute limits before adding fields. Keep CPU tracking paths aligned with GPU animation, especially for whales and wildlife portraits.
 - Each distinct Space press or double-tap launches a wave at the camera's position and time. Do not collapse overlapping calls into one timestamp. Coordinate changes to the 32-wave queue, GPU uniforms, particle responses, native behavior and root arrival attributes. Terrain must react even without visible organisms.

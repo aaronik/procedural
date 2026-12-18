@@ -2,12 +2,19 @@ import * as T from "three";
 
 // All levels share an origin snapped to the coarsest spacing. At each seam
 // the outer edge of the finer mesh has two vertices per coarse grid step.
-export const spacing = 1;
-const levels = 7;
-const radius = 192;
-export const snap = spacing * 2 ** (levels - 1);
+// Keep the horizon at 12,288 m. The morph band must start beyond the
+// inner edge plus anchor drift and end before the outer edge minus drift.
+export function gridSettings(spacing = 1) {
+  const levels = spacing === 1 ? 7 : 6;
+  const snap = spacing * 2 ** (levels - 1);
+  const radius = 12288 / snap;
+  const band = spacing === 1 ? [115, 158] : [radius / 2 + 10, radius - 18];
+  return { spacing, levels, snap, radius, band };
+}
+export const { spacing, snap } = gridSettings();
 
-export function terrainGrid() {
+export function terrainGrid(settings = gridSettings()) {
+  const { spacing, levels, radius } = settings;
   const positions = [],
     indices = [];
   for (let level = 0; level < levels; level++) {

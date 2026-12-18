@@ -1,3 +1,4 @@
+import { presets, savedPreset, ultra } from "./graphics.js";
 import { fieldGuide } from "./life/guide.js";
 import { journal } from "./journal.js";
 import { createAmbience } from "./ambience.js";
@@ -241,11 +242,21 @@ const quad = new T.Mesh(
 );
 quad.frustumCulled = false;
 scene.add(quad);
+let graphics = ultra;
+try {
+  graphics = savedPreset(localStorage.getItem("astra.graphics"));
+} catch {
+  /* Keep the default when storage is unavailable. */
+}
 function resize() {
   const a = innerWidth / innerHeight,
     small = a <= 1 || innerWidth <= 850;
   renderer.setPixelRatio(
-    Math.min(devicePixelRatio, Math.sqrt(3200000 / (innerWidth * innerHeight))),
+    graphics.scale *
+      Math.min(
+        devicePixelRatio,
+        Math.sqrt(3200000 / (innerWidth * innerHeight)),
+      ),
   );
   renderer.setSize(innerWidth, innerHeight, false);
   set("aspect", a);
@@ -254,7 +265,7 @@ function resize() {
     "zoom",
     zoom * (small ? Math.min(0.31, a * 0.41) : Math.min(0.381, a * 0.296)),
   );
-  flight?.resize();
+  flight?.resize(graphics);
 }
 function catalog() {
   generate();
@@ -543,7 +554,13 @@ function travel(i, down = false, newSystem = false, subject = null) {
     } else if (down) {
       flight = preview
         ? renderer.flight(false)
-        : landscape(worlds[index], maps, renderer, worlds[index].site ?? 0);
+        : landscape(
+            worlds[index],
+            maps,
+            renderer,
+            worlds[index].site ?? 0,
+            graphics,
+          );
       if (subject) toast(`Approaching ${subject.name}…`);
       else if (flight.canDive)
         toast(
@@ -658,16 +675,23 @@ let inverted = true;
 try {
   const saved = localStorage.getItem("astra.invert");
   // With split legacy settings, prefer an explicit opt-out on either axis.
-  inverted = saved === null
-    ? localStorage.getItem("astra.invert.x") !== "false" &&
-      localStorage.getItem("astra.invert.y") !== "false"
-    : saved === "true";
+  inverted =
+    saved === null
+      ? localStorage.getItem("astra.invert.x") !== "false" &&
+        localStorage.getItem("astra.invert.y") !== "false"
+      : saved === "true";
 } catch {
   /* Storage may be blocked; keep session defaults. */
 }
 $("#keys").onclick = () => {
   $("#content").innerHTML =
     '<div class="label">Flight guide</div><h2>Controls</h2>' +
+    (preview
+      ? ""
+      : `<div class="graphics row">
+      <label for="quality">Graphics</label><output for="quality" id="qualityName"></output>
+      <input type="range" id="quality" min="0" max="${presets.length - 1}" step="1">
+      <small>Faster</small><small>More detail</small></div>`) +
     '<label class="row">Invert controls (mouse and touch)<input type="checkbox" id="invert"></label>' +
     [
       ["Look around / rotate", "Drag"],
@@ -694,6 +718,27 @@ $("#keys").onclick = () => {
     ]
       .map(([a, b]) => `<div class="row">${a}<kbd>${b}</kbd></div>`)
       .join("");
+  const slider = $("#quality");
+  if (slider) {
+    slider.value = presets.indexOf(graphics);
+    const describe = () => {
+      const name = presets[slider.valueAsNumber].name;
+      $("#qualityName").textContent = name;
+      slider.setAttribute("aria-valuetext", name);
+    };
+    describe();
+    slider.oninput = describe;
+    // Commit on release so a swipe only rebuilds the terrain grid once.
+    slider.onchange = () => {
+      graphics = presets[slider.valueAsNumber];
+      resize();
+      try {
+        localStorage.setItem("astra.graphics", graphics.name);
+      } catch {
+        /* Session only. */
+      }
+    };
+  }
   const input = $("#invert");
   input.checked = inverted;
   input.onchange = () => {

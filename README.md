@@ -40,9 +40,15 @@ You can fly past a planet without entering orbit. **F** resumes your previous fr
 
 In **Controls**, **Invert controls** reverses both steering axes for mouse and touch together. It is on by default. On touchscreens, drag to steer and hold the arrow for thrust. Use the top bar for optional audio and full screen.
 
+### Graphics
+
+Open **Controls** (keyboard icon on small screens) and drag **Graphics** toward **Faster** if flight is choppy. Start with **Low** on a slower phone, then try **Medium** or **High**. **Ultra** is the original full-detail default. Release the slider to apply the change without leaving your flight. Quality never changes automatically.
+
+Lower settings reduce render resolution (including saved photos), terrain detail and scenery density. Low and Medium reflect only the sky; Low also skips the local shadow map. Wildlife and light pulses remain available. The slider requires live WebGL 2 flight.
+
 ## What gets saved
 
-The inversion setting, field guide sightings and formation discoveries are saved in this browser for this site. Clearing site data removes them. Local development and the public site have separate records. Photos are downloaded as files.
+Graphics quality, the inversion setting, field guide sightings and formation discoveries are saved in this browser for this site. Clearing site data removes them. Local development and the public site have separate records. Photos are downloaded as files.
 
 The current flight, region and lighting are not saved across reloads. **Generate next system** leaves the current system; reload to start at System 001 again. Systems follow a deterministic sequence, so you can revisit one by advancing the same number of times.
 
@@ -126,7 +132,7 @@ The second command serves the production build locally for inspection. For stati
 
 `npm test` runs the browser-independent Node suites for terrain, ecosystems, biodiversity and resonance. For a single suite, use e.g. `node --test tests/terrain.test.js`.
 
-Run `npm run test:pulse` for all nine landing sites or `npm run test:pulse -- --all-regions` for all 36 regions. This optional test requires Chrome with WebGL 2 (or set `CHROME_PATH` to a Chromium executable). It starts its own local Vite server, replays identical views with and without Space and compares framebuffer pixels. Wildlife, particles and props are excluded so their glow cannot mask an unresponsive landscape. The test checks for visible brightening at multiple times and a return to baseline after expiry.
+Run `npm run test:pulse` for all nine landing sites or `npm run test:pulse -- --all-regions` for all 36 regions. Add `--low` after `--` to test the slider, reload persistence and Low graphics (e.g. `npm run test:pulse -- --low`). This optional test requires Chrome with WebGL 2 (or set `CHROME_PATH` to a Chromium executable). It starts its own local Vite server, replays identical views with and without Space and compares framebuffer pixels. Wildlife, particles and props are excluded so their glow cannot mask an unresponsive landscape. The test checks for visible brightening at multiple times and a return to baseline after expiry.
 
 ## GitHub Pages
 
@@ -140,7 +146,7 @@ The deploy script checks `dist/CNAME` before publishing and adds `.nojekyll`. Pu
 ## How it works
 
 - **Space:** `main.js` manages navigation and seeded systems. `cruise.js` and `orbit.glsl` render planets, clouds and atmospheric light. Satellites are flyby scenery. Free flight, orbit and surface are separate scenes; landing sites do not match the exact coastline visible from orbit.
-- **Terrain:** `surface.js` and `terrain.js` use world-aligned grids with one-metre spacing nearby and coarser rings toward the horizon. Height fields repeat a noise atlas. `erosion.js` subdivides arches and pillars; `minerals.glsl` blends scanned materials across three projections.
+- **Terrain:** `surface.js` and `terrain.js` use world-aligned grids with one-metre spacing nearby on Ultra and coarser rings toward the horizon. Height fields repeat a noise atlas. `erosion.js` subdivides arches and pillars; `minerals.glsl` blends scanned materials across three projections.
 - **Light and water:** `landscape.glsl` combines sky, weather, ocean, mineral and life shaders. Local shadows and planar reflections precede the final bloom pass in `glow.js`.
 - **Life:** `life/` builds and animates native species. `resonance.js` tracks light waves and flight wakes, `resonance.glsl` shades responses and `mycelium.js` propagates signals along connected roots.
 - **Sound:** `ambience.js` plays a looping stereo soundscape synthesized by `pad.worker.js`.

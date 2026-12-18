@@ -38,9 +38,15 @@ You can fly past a planet without entering orbit. **F** resumes your previous fr
 
 In **Controls**, **Invert controls** reverses both steering axes for mouse and touch together. It is on by default. On touchscreens, drag to steer and hold the arrow for thrust. Use the top bar for optional audio and full screen.
 
+### Graphics
+
+Open **Controls** (keyboard icon on small screens) and drag **Graphics** toward **Faster** if flight is choppy. Start with **Low** on a slower phone, then try **Medium** or **High**. **Ultra** is the original full-detail default. Release the slider to apply the change without leaving your flight. Quality never changes automatically.
+
+Lower settings reduce render resolution (including saved photos), terrain detail and scenery density. Low and Medium reflect only the sky; Low also skips the local shadow map. Wildlife and light pulses remain available. The slider requires live WebGL 2 flight.
+
 ## What gets saved
 
-The inversion setting, field guide sightings and formation discoveries are saved in this browser for this site. Clearing site data removes them. Local development and the public site have separate records. Photos are downloaded as files.
+Graphics quality, the inversion setting, field guide sightings and formation discoveries are saved in this browser for this site. Clearing site data removes them. Local development and the public site have separate records. Photos are downloaded as files.
 
 The current flight, region and lighting are not saved across reloads. **Generate next system** leaves the current system; reload to start at System 001 again. Systems follow a deterministic sequence, so you can revisit one by advancing the same number of times.
 

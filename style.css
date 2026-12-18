@@ -227,6 +227,30 @@ h2 {
   padding: 10px 0;
   border-top: 1px solid #ffffff22;
 }
+dialog .graphics {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.graphics output,
+.graphics small:last-child {
+  justify-self: end;
+}
+.graphics output {
+  color: var(--accent);
+}
+dialog .graphics small {
+  margin: 0;
+  text-align: left;
+  opacity: 0.75;
+}
+#quality {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 36px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 dialog label.row,
 dialog #invert {
   cursor: pointer;

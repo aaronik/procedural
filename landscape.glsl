@@ -97,7 +97,8 @@ varying vec3 wing;
 #endif
 uniform mat4 lightSpace;
 uniform sampler2D sunDepth;
-uniform float shadowPass,gridSnap;
+uniform float shadowPass,gridSnap,shadowSize;
+uniform vec2 gridBand;
 uniform vec3 air,ocean,coast,low,high;
 uniform float kind,seed,clock,mirrorPass,gravity,wind,storm,relief,zone;
 #ifdef PLANT
@@ -366,16 +367,15 @@ void main(){
  vec2 anchor=floor(eye.xz/gridSnap+.5)*gridSnap;
  wp.xz=anchor+position.xy;
  vec2 cells=abs(wp.xz-eye.xz)/stride;
- // With a 192-cell radius and <=32 cells of anchor offset, this band
- // finishes before the seam and never touches the next level's inner edge.
+ // The quality-specific band finishes before the seam.
  wp.y=heightAt(wp.xz);
  float distanceCells=max(cells.x,cells.y);
- if(stride<gridSnap && distanceCells>115.){
+ if(stride<gridSnap && distanceCells>gridBand.x){
    // Every odd sample is the midpoint of a parent edge (or its diagonal).
    // Blend height only: horizontal positions never slide over the terrain.
    vec2 edge=mod(wp.xz,2.*stride)*vec2(1.,-1.);
    float coarse=.5*(heightAt(wp.xz-edge)+heightAt(wp.xz+edge));
-   wp.y=mix(wp.y,coarse,smoothstep(115.,158.,distanceCells));
+   wp.y=mix(wp.y,coarse,smoothstep(gridBand.x,gridBand.y,distanceCells));
  }
  #endif
  #ifdef SEA
@@ -909,10 +909,10 @@ void main(){
  #endif
  vec3 lightUV=(lightSpace*vec4(wp,1.)).xyz*.5+.5;
  float margin=max(abs(lightUV.x-.5),abs(lightUV.y-.5));
- if(margin<.5){
+ if(shadowSize>0. && margin<.5){
   float occlusion=0.;
   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-    float z=texture2D(sunDepth,lightUV.xy+vec2(i,j)/1536.).r;
+    float z=texture2D(sunDepth,lightUV.xy+vec2(i,j)/shadowSize).r;
     occlusion+=step(z+.00048,lightUV.z);
   }
   color*=1.-occlusion*.047*(1.-smoothstep(.38,.5,margin));

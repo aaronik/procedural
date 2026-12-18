@@ -66,7 +66,12 @@ export function glowPass(renderer, world, uniforms) {
     gl_FragColor=vec4(color,1.);
   }`);
   return {
-    resize(w, h) {
+    resize(w, h, multisample = true) {
+      const samples = capable && multisample ? 2 : 0;
+      if (samples !== source.samples) {
+        source.dispose();
+        source.samples = samples;
+      }
       source.setSize(w, h);
       for (const layer of layers) {
         w = Math.max(1, w >> 1);

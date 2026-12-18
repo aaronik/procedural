@@ -25,7 +25,8 @@ import { geodes } from "./geodes.js";
 import { groves } from "./lanterns.js";
 import { vents } from "./vents.js";
 import { wildlife } from "./wildlife.js";
-import { terrainGrid, snap, spacing } from "./terrain.js";
+import { ultra } from "./graphics.js";
+import { terrainGrid, gridSettings } from "./terrain.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { climate, geology } from "./geology.js";
@@ -90,7 +91,8 @@ function readAtlas(image) {
   c.width = c.height = 1;
   return atlasPixels;
 }
-export function landscape(world, maps, renderer, site = 0) {
+export function landscape(world, maps, renderer, site = 0, graphics = ultra) {
+  let grid = gridSettings(graphics.spacing);
   const region = climate(world, site);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const canDive = isOcean(world.kind) && !region.cave;
@@ -127,7 +129,9 @@ export function landscape(world, maps, renderer, site = 0) {
       eye: camera.position,
       focusLife: new T.Vector4(),
       matriarch: new T.Vector3(),
-      gridSnap: snap,
+      gridSnap: grid.snap,
+      gridBand: new T.Vector2(...grid.band),
+      shadowSize: graphics.shadow,
       submerged: 0,
       lightDir: sunlight,
       twilight: dusk,
@@ -161,6 +165,20 @@ export function landscape(world, maps, renderer, site = 0) {
   );
   const song = resonance(uniforms, camera);
   const glow = glowPass(renderer, world, uniforms);
+  // Scale only independent scenery after generation. Keep seeded draw order,
+  // linked trees, native groups and their camera targets intact.
+  const decorative = new Set([
+    "FOREST",
+    "PLANT",
+    "LANTERN",
+    "ROSETTE",
+    "KELP",
+    "CORAL",
+    "SPIRE",
+    "SCREE",
+    "BOULDER",
+  ]);
+  const scenery = [];
   const exposed = [],
     trees = [];
   function mesh(type, geometry, count) {
@@ -176,12 +194,13 @@ export function landscape(world, maps, renderer, site = 0) {
       ? new T.InstancedMesh(geometry, material, count)
       : new T.Mesh(geometry, material);
     obj.frustumCulled = false;
+    if (count && decorative.has(type)) scenery.push(obj);
     if (type === "GREAT_TREE") trees.push(obj);
     scene.add(obj);
     return obj;
   }
   const sky = mesh("SKY", new T.SphereGeometry(19500, 40, 24));
-  const groundMesh = mesh("GROUND", terrainGrid());
+  const groundMesh = mesh("GROUND", terrainGrid(grid));
   const sea = mesh("SEA", new T.PlaneGeometry(2, 2, 320, 320));
   if ([0, 4, 5, 6].includes(world.kind)) {
     const crown = new T.PlaneGeometry(1, 1);
@@ -443,12 +462,29 @@ export function landscape(world, maps, renderer, site = 0) {
     depthTarget = null;
     thrust = 0;
   }
-  function resize() {
+  function resize(next = graphics) {
+    graphics = next;
+    for (const obj of scenery) {
+      obj.count = Math.ceil(obj.instanceMatrix.count * graphics.density);
+    }
+    if (grid.spacing !== graphics.spacing) {
+      grid = gridSettings(graphics.spacing);
+      groundMesh.geometry.dispose();
+      groundMesh.geometry = terrainGrid(grid);
+      uniforms.gridSnap.value = grid.snap;
+      uniforms.gridBand.value.set(...grid.band);
+    }
+    uniforms.shadowSize.value = graphics.shadow;
+    const size = graphics.shadow || 1;
+    depth.setSize(size, size);
     renderer.getDrawingBufferSize(screen);
-    glow.resize(screen.x, screen.y);
+    glow.resize(screen.x, screen.y, graphics === ultra);
     camera.aspect = screen.x / screen.y;
     camera.updateProjectionMatrix();
-    target.setSize(Math.floor(screen.x * 0.52), Math.floor(screen.y * 0.52));
+    target.setSize(
+      Math.max(1, Math.floor(screen.x * graphics.mirror)),
+      Math.max(1, Math.floor(screen.y * graphics.mirror)),
+    );
   }
   return {
     resize,
@@ -610,6 +646,7 @@ export function landscape(world, maps, renderer, site = 0) {
         let ground = height(p.x, p.z);
         // The vertices at the corners of the local terrain grid may be much
         // higher than a narrow ravine sampled directly under the camera.
+        const { spacing } = grid;
         const gx = Math.floor(p.x / spacing) * spacing,
           gz = Math.floor(p.z / spacing) * spacing;
         const floor = Math.max(
@@ -675,31 +712,36 @@ export function landscape(world, maps, renderer, site = 0) {
       mirror.position.y *= -1;
       mirror.rotation.set(-pitch, yaw, 0, "YXZ");
       sea.visible = false;
-      focus.copy(camera.position);
-      focus.x = Math.round(focus.x);
-      focus.z = Math.round(focus.z);
-      focus.y = 0;
-      sun.position.copy(focus).addScaledVector(sunlight, 1540);
-      sun.lookAt(focus);
-      sun.updateMatrixWorld();
-      lightSpace.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse);
-      uniforms.shadowPass.value = 1;
       uniforms.sunDepth.value = null;
-      if (drift) drift.visible = false;
-      if (beams) beams.visible = false;
-      if (plume) plume.visible = false;
-      sky.visible = groundMesh.visible = false;
-      renderer.setRenderTarget(depth);
-      renderer.render(scene, sun);
-      if (drift) drift.visible = true;
-      if (beams) beams.visible = true;
-      if (plume) plume.visible = true;
-      sky.visible = groundMesh.visible = true;
-      uniforms.shadowPass.value = 0;
-      uniforms.sunDepth.value = depth.depthTexture;
+      if (graphics.shadow) {
+        focus.copy(camera.position);
+        focus.x = Math.round(focus.x);
+        focus.z = Math.round(focus.z);
+        focus.y = 0;
+        sun.position.copy(focus).addScaledVector(sunlight, 1540);
+        sun.lookAt(focus);
+        sun.updateMatrixWorld();
+        lightSpace.multiplyMatrices(
+          sun.projectionMatrix,
+          sun.matrixWorldInverse,
+        );
+        uniforms.shadowPass.value = 1;
+        if (drift) drift.visible = false;
+        if (beams) beams.visible = false;
+        if (plume) plume.visible = false;
+        sky.visible = groundMesh.visible = false;
+        renderer.setRenderTarget(depth);
+        renderer.render(scene, sun);
+        if (drift) drift.visible = true;
+        if (beams) beams.visible = true;
+        if (plume) plume.visible = true;
+        sky.visible = groundMesh.visible = true;
+        uniforms.shadowPass.value = 0;
+        uniforms.sunDepth.value = depth.depthTexture;
+      }
       uniforms.mirrorPass.value = 1;
       renderer.setRenderTarget(target);
-      if (!inWater) renderer.render(scene, mirror);
+      if (!inWater) renderer.render(graphics.skyOnly ? sky : scene, mirror);
       for (const life of aquatic) life.visible = inWater;
       renderer.setRenderTarget(null);
       if (dust) dust.visible = !inWater;

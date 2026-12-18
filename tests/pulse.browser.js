@@ -47,7 +47,7 @@ function installProbe() {
     // The only difference between the runs is the Space key event.
     const previous = flight;
     function replay(press) {
-      flight = landscape(worlds[index], maps, renderer, site);
+      flight = landscape(worlds[index], maps, renderer, site, graphics);
       try {
         flight.resize();
         // Aim below the horizon even at the high-altitude Zephora landing.
@@ -113,6 +113,15 @@ try {
   });
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForFunction(() => window.worldNames);
+  if (process.argv.includes("--low")) {
+    await page.locator("#keys").click();
+    await page.locator("#quality").press("Home");
+    assert.equal(await page.locator("#qualityName").textContent(), "Low");
+    await page.locator("#close").click();
+    await page.reload();
+    await page.waitForFunction(() => window.worldNames);
+    assert.equal(await page.locator("#space canvas").evaluate((c) => c.width), 360);
+  }
   const names = await page.evaluate(() => window.worldNames);
   assert.ok(names.length >= 9);
   console.log(
